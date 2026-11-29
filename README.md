@@ -1,4 +1,4 @@
-🩺 ediChat AI – edical Report Analysis & RAG Chatbot
+🩺 ediChat AI – edical Report Analysis & RAG hatbot
 
 MediChat AI is an AI-powered medical report analysis chatbot that helps users understand their laboratory reports through document-based question answering and automated summaries.
 
