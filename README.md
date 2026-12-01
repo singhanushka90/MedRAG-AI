@@ -1,4 +1,4 @@
-🩺 MediChat AI – medical Report Analysis & RAG Chatbot
+🩺 MediChat AI – medical Report Analysis & RAG chatbot
 
 MediChat AI is an AI-powered medical report analysis chatbot that helps users understand their laboratory reports through document-based question answering and automated summaries.
 
