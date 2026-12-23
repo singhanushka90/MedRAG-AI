@@ -1,6 +1,8 @@
 # =========================
 # Python Environment
 # =========================
+data/
+test_s3_ingestion.py
 venv/
 .venv/
 env/

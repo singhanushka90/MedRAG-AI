@@ -34,3 +34,12 @@ def load_all_pdfs():
     print(f"\nTotal pages loaded: {len(all_documents)}")
 
     return all_documents
+
+def load_pdf_from_s3(object_key: str):
+    from src.ingestion.s3_client import download_pdf_from_s3
+
+    local_path = download_pdf_from_s3(object_key)
+
+    documents = load_pdf(local_path)
+
+    return documents
