@@ -54,6 +54,20 @@ def download_pdf_from_s3(object_key: str):
 
     return local_path
 
+def get_s3_object_metadata(object_key: str):
+    s3 = get_s3_client()
+
+    response = s3.head_object(
+        Bucket=BUCKET_NAME,
+        Key=object_key
+    )
+
+    return {
+        "last_modified": response["LastModified"],
+        "content_length": response["ContentLength"],
+        "etag": response["ETag"]
+    }
+
 if __name__=="__main__":
     downloaded_path=download_pdf_from_s3("documents/A_Brief_Introduction_To_AI.pdf")
     print("Local file Path:", downloaded_path)
