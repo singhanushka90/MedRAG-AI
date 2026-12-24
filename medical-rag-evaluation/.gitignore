@@ -7,6 +7,8 @@ venv/
 .venv/
 env/
 ENV/
+test_s3_chunking.py
+test_s3_embedding.py
 
 # =========================
 # Python Cache

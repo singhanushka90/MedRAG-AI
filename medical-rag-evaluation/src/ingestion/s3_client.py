@@ -30,6 +30,7 @@ def test_s3_connection():
     except Exception as e:
         print(f"S3 Connection Failed {e}")
 
+
 def download_pdf_from_s3(object_key: str):
     s3 = get_s3_client()
 
@@ -40,9 +41,17 @@ def download_pdf_from_s3(object_key: str):
 
     filename = Path(object_key).name
     local_path = DOWNLOAD_DIRECTORY / filename
-    if local_path.exists():
-        print(f"Using existing file: {filename}")
-        return local_path
+    etag_path = local_path.with_suffix(".pdf.etag")
+
+    metadata = get_s3_object_metadata(object_key)
+    current_etag = metadata["etag"]
+
+    if local_path.exists() and etag_path.exists():
+        saved_etag = etag_path.read_text().strip()
+
+        if saved_etag == current_etag:
+            print(f"Using existing file: {filename}")
+            return local_path
 
     s3.download_file(
         BUCKET_NAME,
@@ -50,9 +59,12 @@ def download_pdf_from_s3(object_key: str):
         str(local_path)
     )
 
-    print(f"Downloaded successfully: {filename}")
+    etag_path.write_text(current_etag)
+
+    print(f"Downloaded latest file: {filename}")
 
     return local_path
+
 
 def get_s3_object_metadata(object_key: str):
     s3 = get_s3_client()
