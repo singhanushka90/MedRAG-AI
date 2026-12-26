@@ -1,7 +1,5 @@
 from src.retrieval.dense_retriever import retrieve_documents
-from src.retrieval.sparse_retriever import create_sparse_retriever
-from src.ingestion.pdf_loader import load_all_pdfs
-from src.ingestion.text_splitter import split_documents
+from src.retrieval.sparse_retriever import get_sparse_retriever
 
 
 RRF_K = 60
@@ -12,8 +10,8 @@ def reciprocal_rank_fusion(
     sparse_results,
     k=RRF_K
 ):
-    scores = {} #RRF SCORE
-    documents = {} #ACTUAL CONTENT AND METADATA
+    scores = {}  # RRF SCORE
+    documents = {}  # ACTUAL CONTENT AND METADATA
 
     result_lists = [
         dense_results,
@@ -65,18 +63,21 @@ def reciprocal_rank_fusion(
 
 def retrieve_hybrid_documents(query, top_k=3):
 
+    # Dense Retrieval
     dense_results = retrieve_documents(
         query,
         k=top_k
     )
 
-    documents = load_all_pdfs()
-    chunks = split_documents(documents)
+    # Get existing BM25 retriever
+    sparse_retriever = get_sparse_retriever(
+        k=top_k
+    )
 
-    sparse_retriever = create_sparse_retriever(chunks)
-
+    # Sparse Retrieval
     sparse_results = sparse_retriever.invoke(query)
 
+    # Combine Dense + Sparse results using RRF
     final_results = reciprocal_rank_fusion(
         dense_results,
         sparse_results

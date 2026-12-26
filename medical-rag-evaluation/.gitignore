@@ -1,7 +1,6 @@
 # =========================
 # Python Environment
 # =========================
-data/
 test_s3_ingestion.py
 venv/
 .venv/
@@ -9,6 +8,12 @@ env/
 ENV/
 test_s3_chunking.py
 test_s3_embedding.py
+data/temp
+test_s3_to_chroma.py
+test_chroma_inspect.py
+test_chroma_documents.py
+test_bm25.py
+
 
 # =========================
 # Python Cache
