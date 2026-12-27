@@ -60,24 +60,25 @@ def reciprocal_rank_fusion(
 
     return ranked_results
 
-
-def retrieve_hybrid_documents(query, top_k=3):
+def retrieve_hybrid_documents(query, top_k=3, source=None):
 
     # Dense Retrieval
     dense_results = retrieve_documents(
         query,
-        k=top_k
+        k=top_k,
+        source=source
     )
 
-    # Get existing BM25 retriever
+    # BM25 Retriever
     sparse_retriever = get_sparse_retriever(
-        k=top_k
+        k=top_k,
+        source=source
     )
 
     # Sparse Retrieval
     sparse_results = sparse_retriever.invoke(query)
 
-    # Combine Dense + Sparse results using RRF
+    # Combine Dense + Sparse using RRF
     final_results = reciprocal_rank_fusion(
         dense_results,
         sparse_results

@@ -13,6 +13,12 @@ test_s3_to_chroma.py
 test_chroma_inspect.py
 test_chroma_documents.py
 test_bm25.py
+test_complete_rag.py
+test_filtet.py
+test_hybrid_retrieval.py
+test_llm_generator.py
+test_reranker.py
+
 
 
 # =========================

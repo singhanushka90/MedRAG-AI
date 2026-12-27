@@ -5,6 +5,8 @@ from deepeval.models import DeepEvalBaseLLM
 
 
 load_dotenv()
+
+
 class GroqJudge(DeepEvalBaseLLM):
 
     def __init__(self):
@@ -30,7 +32,8 @@ class GroqJudge(DeepEvalBaseLLM):
 
             structured_model = model.with_structured_output(
                 schema,
-                method="json_mode"
+                method="json_schema",
+                strict=True
             )
 
             return structured_model.invoke(prompt)
@@ -47,7 +50,8 @@ class GroqJudge(DeepEvalBaseLLM):
 
             structured_model = model.with_structured_output(
                 schema,
-                method="json_mode"
+                method="json_schema",
+                strict=True
             )
 
             return await structured_model.ainvoke(prompt)

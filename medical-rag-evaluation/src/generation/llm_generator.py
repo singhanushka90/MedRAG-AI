@@ -5,13 +5,24 @@ load_dotenv()
 
 MODEL_NAME = "openai/gpt-oss-20b"
 
+# Global LLM
+_llm = None
+
 
 def load_llm():
-    model = ChatGroq(
-        model=MODEL_NAME,
-        temperature=0
-    )
-    return model
+    global _llm
+
+    if _llm is None:
+        print("Initializing LLM...")
+
+        _llm = ChatGroq(
+            model=MODEL_NAME,
+            temperature=0
+        )
+
+        print("LLM Initialized Successfully.")
+
+    return _llm
 
 
 def generate_answer(query, documents):

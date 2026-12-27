@@ -2,10 +2,20 @@ from sentence_transformers import CrossEncoder
 
 MODEL_NAME = "BAAI/bge-reranker-base"
 
+_reranker = None
+
 
 def load_reranker():
-    model = CrossEncoder(MODEL_NAME)
-    return model
+    global _reranker
+
+    if _reranker is None:
+        print("Loading Reranker Model...")
+
+        _reranker = CrossEncoder(MODEL_NAME)
+
+        print("Reranker Model Loaded Successfully.")
+
+    return _reranker
 
 
 def rerank_documents(query, documents, top_k=3):
