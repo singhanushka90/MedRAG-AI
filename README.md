@@ -1,278 +1,455 @@
-🩺 MediChat AI – medical Report Analysis & RAG chatbot
+Medical RAG Evaluation System 🏥
 
-MediChat AI is an AI-powered medical report analysis chatbot that helps users understand their laboratory reports through document-based question answering and automated summaries..
+An End-to-End Retrieval-Augmented Generation Pipeline for Medical Document Intelligence
 
-The application uses Retrieval-Augmented Generation (RAG) with hybrid retrieval to extract relevant information from uploaded medical PDFs and generate context-aware responses using an LLM.
+A Medical Retrieval-Augmented Generation (RAG) system designed to ingest medical PDF documents, retrieve relevant information using hybrid search, rerank retrieved passages, and generate context-grounded answers using Large Language Models.
 
-It combines dense vector search and sparse keyword search to improve document retrieval and helps users explore important values, reference ranges, and findings from their reports.
+The project also integrates an evaluation framework using DeepEval to measure retrieval quality, answer faithfulness, answer relevancy, and hallucination.
+
+Built with Python, LangChain, ChromaDB, Hugging Face, Groq, AWS S3, and Streamlit.
 
 ---
 
-✨ Key Features
+🚀 Overview
 
-- Medical PDF Upload: Upload medical laboratory reports in PDF format.
-- Text Extraction: Extract text from uploaded PDF documents.
-- Text Chunking: Split extracted text into smaller chunks for efficient retrieval.
-- Semantic Embeddings: Convert document chunks into vector embeddings.
-- Dense Retrieval: Retrieve semantically relevant document chunks using ChromaDB.
-- Sparse Retrieval: Use BM25 for keyword-based document search.
-- Hybrid Retrieval: Combine dense and sparse retrieval using EnsembleRetriever.
-- AI-Powered Responses: Generate context-aware answers using Groq LLM.
-- Medical Report Summary: Generate summaries of important laboratory findings.
-- Chat History: Maintain conversation history during the application session.
-- Retrieved Context: Display retrieved document chunks for transparency.
-- Evaluation Data Collection: Store user queries, generated answers, and retrieved context for future evaluation with DeepEval.
+Medical documents often contain large amounts of structured and unstructured information. Extracting relevant information accurately from these documents can be challenging when relying on traditional keyword search or general-purpose LLMs.
+
+This project implements an end-to-end RAG pipeline that combines dense retrieval, sparse retrieval, Reciprocal Rank Fusion (RRF), and Cross-Encoder reranking to improve the relevance of retrieved document context.
+
+The retrieved context is then passed to a Groq-hosted LLM to generate answers grounded in the source documents.
+
+In addition, the system evaluates both retrieval and generation quality through a golden test dataset and DeepEval metrics.
+
+Key Objectives
+
+- Build an end-to-end Medical RAG pipeline.
+- Support PDF ingestion from local storage and AWS S3.
+- Implement dense and sparse hybrid retrieval.
+- Improve retrieval relevance using Reciprocal Rank Fusion.
+- Apply Cross-Encoder reranking.
+- Generate context-grounded answers using an LLM.
+- Evaluate retrieval and generation quality using DeepEval.
+- Provide an interactive interface using Streamlit.
+- Prevent duplicate document ingestion in ChromaDB.
 
 ---
 
 🏗️ System Architecture
 
-          User
-           |
-           v
-     Upload Medical PDF
-           |
-           v
-      Text Extraction
-           |
-           v
-       Text Chunking
-           |
-           v
-      Generate Embeddings
-           |
-           v
-        ChromaDB
-           |
-           |
-    +------+------+
-    |             |
-    v             v
- Dense Search   BM25 Search
-    |             |
-    +------+------+
-           |
-           v
-    Hybrid Retrieval
-    (EnsembleRetriever)
-           |
-           v
-   Retrieved Context
-           |
-           v
-    Groq LLM + Prompt
-           |
-           v
-   Generated Response
-           |
-           v
-     MediChat AI UI
-           |
-           v
-   Evaluation Data
-           |
-           v
-    Future DeepEval
+flowchart TD
+    A[Medical PDF Documents] --> B{Document Source}
+    B --> C[Local PDF Upload]
+    B --> D[AWS S3]
+
+    C --> E[PDF Text Extraction]
+    D --> E
+
+    E --> F[Document Chunking]
+    F --> G[BGE Embeddings]
+    G --> H[ChromaDB Vector Store]
+
+    I[User Query] --> J[Dense Retrieval]
+    I --> K[Sparse Retrieval - BM25]
+
+    H --> J
+    J --> L[Reciprocal Rank Fusion]
+    K --> L
+
+    L --> M[Cross-Encoder Reranker]
+    M --> N[Relevant Context]
+    N --> O[Groq LLM]
+    O --> P[Grounded Answer]
+
+    Q[Golden Evaluation Dataset] --> R[DeepEval]
+    P --> R
+    L --> R
+
+RAG Pipeline
+
+1. Document Ingestion: Medical PDF documents are uploaded locally or retrieved from AWS S3.
+2. Text Extraction: PyMuPDFLoader extracts text from PDF documents.
+3. Chunking: RecursiveCharacterTextSplitter divides extracted text into smaller overlapping chunks.
+4. Embedding Generation: BGE generates dense vector representations of document chunks.
+5. Vector Storage: Chunks and embeddings are stored in ChromaDB.
+6. Hybrid Retrieval: Dense vector search and BM25 sparse retrieval independently retrieve relevant passages.
+7. Reciprocal Rank Fusion: RRF combines the rankings from both retrieval methods.
+8. Reranking: A Cross-Encoder reranker scores and reorders retrieved passages.
+9. Answer Generation: The Groq-hosted LLM generates an answer using the retrieved context.
 
 ---
 
-🛠️ Tech Stack
+🧰 Tech Stack
 
-Technology| Purpose
-Python| Core programming language
-Streamlit| User interface
-LangChain| RAG pipeline and chain orchestration
-Groq| LLM inference
-ChatGroq| Integration with Groq LLM
-Hugging Face| Text embedding generation
-Sentence Transformers| Semantic embeddings
-ChromaDB| Vector database
-BM25| Keyword-based retrieval
-EnsembleRetriever| Hybrid retrieval
-PyPDFLoader| PDF text extraction
-DeepEval| Planned LLM application evaluation
-
-Models Used
-
-LLM: "openai/gpt-oss-120b"
-
-Embedding Model: "sentence-transformers/all-MiniLM-L6-v2"
+Category| Technology
+Programming Language| Python 3.11
+LLM Framework| LangChain
+Embedding Model| BAAI/bge-small-en-v1.5
+Reranking Model| BAAI/bge-reranker-base
+Vector Database| ChromaDB
+Sparse Retrieval| BM25
+Hybrid Retrieval| Dense + Sparse + RRF
+LLM Provider| Groq
+LLM Model| openai/gpt-oss-20b
+PDF Processing| PyMuPDF / PyMuPDFLoader
+Evaluation| DeepEval
+Frontend| Streamlit
+Cloud Storage| AWS S3
+AWS SDK| Boto3
 
 ---
 
-🔍 Retrieval Strategy
+✨ Features
 
-MediChat AI uses a hybrid retrieval approach to retrieve relevant information from medical documents.
+1. PDF Document Ingestion
 
-1. Dense Retrieval
+- Upload PDF documents through the Streamlit interface.
+- Extract text using PyMuPDFLoader.
+- Split documents into overlapping chunks.
+- Maintain document metadata and source information.
+- Support document ingestion from AWS S3.
+- Prevent duplicate document ingestion using stable document identifiers.
 
-- Converts document chunks into vector embeddings.
-- Stores embeddings in ChromaDB.
-- Retrieves information based on semantic similarity.
-- Helps find relevant information even when the user's wording differs from the report.
+2. BGE Embeddings
 
-2. Sparse Retrieval
+Uses the Hugging Face model:
 
-- Uses BM25 for keyword-based retrieval.
-- Matches important words and medical terms.
-- Helps retrieve exact values, test names, and laboratory terminology.
+"BAAI/bge-small-en-v1.5"
+
+- Generates 384-dimensional embeddings.
+- Uses normalized embeddings.
+- Supports semantic similarity search.
+- Converts document chunks and user queries into vector representations.
 
 3. Hybrid Retrieval
 
-Combines both retrieval methods using EnsembleRetriever.
+Combines two retrieval approaches:
 
-Configuration:
+Dense Retrieval
 
-- Dense Retriever: ChromaDB
-- Sparse Retriever: BM25
-- Dense Weight: 0.6
-- Sparse Weight: 0.4
-- Top-K: 4 for each retriever
+- Uses semantic vector similarity.
+- Retrieves context based on meaning rather than exact keyword matching.
 
-The goal is to combine semantic understanding with keyword matching for better document retrieval.
+Sparse Retrieval
+
+- Uses BM25.
+- Retrieves documents based on keyword relevance and term frequency.
+
+4. Reciprocal Rank Fusion (RRF)
+
+Combines dense and sparse retrieval rankings.
+
+RRF formula:
+
+[
+RRF(d)=\sum_{r \in R}\frac{1}{k+rank_r(d)}
+]
+
+Where:
+
+- "d" = retrieved document
+- "R" = retrieval result lists
+- "k" = ranking constant
+- "rank" = position of a document in a result list
+
+The implementation uses an RRF constant of 60.
+
+5. Cross-Encoder Reranking
+
+Uses:
+
+"BAAI/bge-reranker-base"
+
+The reranker evaluates the relevance between the user query and retrieved document passages, then reorders them based on relevance scores.
+
+6. LLM-Based Answer Generation
+
+Uses Groq with:
+
+"openai/gpt-oss-20b"
+
+The generation pipeline:
+
+- Uses retrieved document context.
+- Answers questions using the supplied context.
+- Avoids inventing information.
+- States when the requested information is unavailable.
+- Avoids providing diagnosis or treatment advice.
+
+7. DeepEval Evaluation Framework
+
+The project evaluates retrieval and generation independently.
+
+Retrieval Metrics
+
+Metric| Purpose
+Contextual Recall| Measures whether relevant expected information was retrieved.
+Contextual Precision| Measures the relevance of retrieved context.
+
+Generation Metrics
+
+Metric| Purpose
+Faithfulness| Checks whether generated answers are supported by retrieved context.
+Answer Relevancy| Measures how relevant the answer is to the question.
+Hallucination| Evaluates unsupported information in generated answers.
+
+8. Streamlit Dashboard
+
+The application provides:
+
+- Dashboard for evaluation metrics.
+- PDF upload and ingestion interface.
+- AWS S3 document loading.
+- Interactive document question-answering interface.
+- Retrieved context inspection.
+- Generation and retrieval evaluation results.
+- Full evaluation suite execution.
 
 ---
 
-📊 LLM Evaluation – DeepEval
+📊 Evaluation Results
 
-MediChat AI includes an evaluation data collection workflow to assess the retrieval and generation stages of its RAG pipeline.
+The evaluation pipeline was tested using a golden dataset containing six synthetic CBC-related test cases.
 
-The application stores:
+Retrieval Evaluation
 
-- User input
-- Actual generated output
-- Retrieved context
-- Source document information
+Metric| Average Score
+Contextual Recall| 1.00
+Contextual Precision| 0.92
 
-Planned Evaluation Metrics
+Generation Evaluation
 
-Metric| What It Evaluates
-Contextual Precision| Whether relevant retrieved chunks are ranked higher
-Contextual Recall| Whether the retrieved context contains the required information
-Faithfulness| Whether the generated answer is supported by retrieved context
-Answer Relevancy| Whether the answer addresses the user's question
+Metric| Average Score
+Faithfulness| 1.00
+Answer Relevancy| 1.00
+Hallucination Score| 1.00
 
-Current Evaluation Progress
+Evaluation Dataset
 
-- RAG interaction data collection implemented.
-- Generated answers and retrieved contexts captured.
-- Evaluation dataset can be exported as JSONL.
-- Two test interactions collected during initial testing.
-- Actual DeepEval metric execution is the next implementation step.
+The test dataset includes questions related to:
 
----
+1. Haemoglobin level.
+2. Total WBC count.
+3. Platelet count.
+4. MCV and MCH values.
+5. CBC results below illustrative reference ranges.
+6. RBC count.
 
-🧪 Initial Testing & Observations
-
-The application was tested using a laboratory report containing CBC, lipid profile, vitamin assays, and other biochemical parameters.
-
-Test 1: General Report Summary
-
-Observation:
-
-- Generated a summary of laboratory findings.
-- Identified several values outside the stated reference ranges.
-- Displayed retrieved document chunks.
-- Included a medical consultation disclaimer.
-
-Test 2: Abnormal Values Identification
-
-Observation:
-
-- Identified low platelet count.
-- Identified elevated hematocrit.
-- Identified abnormal platelet indices.
-- Identified low Vitamin B12.
-- Identified insufficient Vitamin D.
-- Identified slightly elevated uric acid.
-
-Improvement Areas Identified:
-
-- Some abnormal values, including RBC count and basophils, were missed.
-- Some retrieved chunks were less relevant than others.
-- Relevant chunks were not always ranked at the top.
-- Medical interpretations need stronger grounding in the source report.
-
-These observations will be used to improve retrieval quality and answer generation.
-
----
-
-🚀 Installation & Setup
-
-1. Clone the Repository
-
-git clone <your-repository-url>
-cd MediChat-AI
-
-2. Create a Virtual Environment
-
-python -m venv venv
-
-Activate it:
-
-Windows:
-
-venv\Scripts\activate
-
-Linux / macOS:
-
-source venv/bin/activate
-
-3. Install Dependencies
-
-pip install -r requirements.txt
-
-4. Configure Groq API Key
-
-Get your API key from:
-
-https://console.groq.com/
-
-Enter the API key in the application's Configuration sidebar.
-
-5. Run the Application
-
-streamlit run app.py
-
-The application will open in your browser.
+Note: These results represent LLM-judge evaluation on a small synthetic dataset. They do not establish clinical accuracy, medical reliability, or performance on real-world patient documents.
 
 ---
 
 📁 Project Structure
 
-MediChat-AI/
+medical-rag-evaluation/
 │
 ├── app.py
+├── main.py
 ├── requirements.txt
 ├── README.md
+├── .gitignore
+├── .env
 │
-└── evaluation/
-    └── evaluation_data.jsonl
+├── data/
+│   ├── raw/
+│   │   └── medical_pdfs/
+│   ├── processed/
+│   └── temp/
+│
+├── datasets/
+│   └── golden_dataset.json
+│
+├── chroma_db/
+│
+├── src/
+│   ├── embeddings/
+│   │   └── embedding_model.py
+│   │
+│   ├── ingestion/
+│   │   ├── pdf_loader.py
+│   │   ├── text_splitter.py
+│   │   └── s3_client.py
+│   │
+│   ├── retrieval/
+│   │   ├── dense_retriever.py
+│   │   ├── sparse_retriever.py
+│   │   ├── hybrid_retriever.py
+│   │   └── vector_store.py
+│   │
+│   ├── reranking/
+│   │   └── reranker.py
+│   │
+│   ├── generation/
+│   │   └── llm_generator.py
+│   │
+│   └── evaluation/
+│       ├── dataset.py
+│       ├── groq_judge.py
+│       ├── evaluate_retrieval.py
+│       ├── evaluate_generation.py
+│       └── run_suite.py
+│
+├── retrieval_evaluation_results.json
+└── generation_evaluation_results.json
 
-The structure above represents the main application and evaluation artifacts; update it if your repository contains additional modules.
+The structure above describes the main project modules. Generated data, model caches, local databases, and environment files may be excluded from Git.
+
+---
+
+⚙️ Installation and Setup
+
+Prerequisites
+
+- Python 3.11
+- Git
+- AWS account (for S3 document integration)
+- Groq API key
+- Internet connection for model downloads and hosted LLM access
+
+1. Clone the Repository
+
+git clone <YOUR_GITHUB_REPOSITORY_URL>
+
+cd medical-rag-evaluation
+
+2. Create a Virtual Environment
+
+Windows:
+
+python -m venv venv
+
+Activate it:
+
+.\venv\Scripts\activate
+
+3. Install Dependencies
+
+pip install -r requirements.txt
+
+4. Configure Environment Variables
+
+Create a ".env" file in the project root.
+
+Add your Groq API key:
+
+GROQ_API_KEY=your_groq_api_key
+
+Configure AWS credentials using your local AWS CLI profile or environment variables.
+
+Never commit API keys, AWS credentials, or other secrets to GitHub.
+
+5. Configure AWS S3
+
+Create or use an existing S3 bucket and configure appropriate IAM permissions.
+
+The application uses Boto3 to access documents stored in S3.
+
+Example S3 object key:
+
+documents/example.pdf
+
+Ensure your AWS region and bucket configuration match the settings in "src/ingestion/s3_client.py".
+
+---
+
+▶️ Running the Application
+
+Option 1: Streamlit Application
+
+Start the interactive application:
+
+streamlit run app.py
+
+Open the local URL displayed in the terminal.
+
+Option 2: Run RAG Through Terminal
+
+python main.py
+
+Enter a question when prompted.
+
+The application will:
+
+1. Retrieve relevant document chunks.
+2. Apply reranking.
+3. Generate an answer using the Groq LLM.
+4. Display the final answer in the terminal.
+
+---
+
+🧪 Running Evaluations
+
+Run Retrieval Evaluation
+
+python -m src.evaluation.evaluate_retrieval
+
+Run Generation Evaluation
+
+python -m src.evaluation.evaluate_generation
+
+Run the Complete Evaluation Suite
+
+python -m src.evaluation.run_suite
+
+The complete evaluation suite executes retrieval evaluation first, followed by generation evaluation.
+
+Previously completed test cases are reused where supported by the evaluation scripts.
+
+Evaluation requires available Groq API quota.
+
+---
+
+🔐 Security and Responsible Use
+
+- Do not upload real patient records or personally identifiable medical information.
+- Use synthetic or properly de-identified documents only.
+- Keep ".env" and AWS credentials private.
+- Follow least-privilege IAM policies for S3 access.
+- Avoid committing medical PDFs, credentials, or local database files.
+- LLM-generated answers must not be treated as medical advice.
+- The project is intended for software development, experimentation, and RAG evaluation.
+
+---
+
+⚠️ Limitations
+
+- Evaluation currently uses a small synthetic golden dataset.
+- Retrieval and generation scores depend on the evaluation dataset and LLM judge.
+- Cross-Encoder reranking cannot recover information that was not retrieved initially.
+- The application currently uses local ChromaDB storage.
+- AWS S3 is used for document storage; the complete RAG application is not deployed on AWS infrastructure.
+- The project is not clinically validated and is not intended for diagnosis or treatment.
 
 ---
 
 🔮 Future Improvements
 
-- Implement DeepEval metrics for automated RAG evaluation.
-- Build a verified golden dataset with expected answers.
-- Improve contextual precision and retrieval ranking.
-- Reduce irrelevant and duplicate retrieved chunks.
-- Improve answer faithfulness and reduce hallucinations.
-- Add OCR support for scanned medical PDFs.
-- Improve document metadata and source tracking.
-- Add more comprehensive evaluation test cases.
+- Expand the golden evaluation dataset.
+- Add more document types, including prescriptions and discharge summaries.
+- Improve source-aware retrieval and document isolation.
+- Add OCR support for scanned PDFs.
+- Implement document versioning and update handling.
+- Add metadata-based filtering and advanced retrieval strategies.
+- Add experiment tracking and evaluation history.
+- Introduce automated regression testing.
+- Explore deployment using AWS-managed infrastructure.
+- Add authentication and role-based access control.
 
 ---
 
-⚠️ Disclaimer
+🎯 Learning Outcomes
 
-MediChat AI is an educational AI project designed to help users understand information contained in medical laboratory reports.
+This project demonstrates practical implementation and integration of:
 
-It does not provide medical diagnoses or replace professional medical advice. Generated responses may contain errors or omissions. Always consult a qualified healthcare professional for clinical interpretation and treatment decisions.
-
-Medical documents may contain sensitive personal information. Use appropriate privacy safeguards and avoid uploading identifiable medical information to external services without suitable consent and protections.
+- Retrieval-Augmented Generation (RAG).
+- Dense and sparse information retrieval.
+- Embedding models and vector databases.
+- Reciprocal Rank Fusion.
+- Cross-Encoder reranking.
+- LLM-based question answering.
+- LLM evaluation using DeepEval.
+- Cloud document storage using AWS S3.
+- Python backend integration.
+- Interactive AI application development using Streamlit.
 
 ---
 
@@ -280,10 +457,18 @@ Medical documents may contain sensitive personal information. Use appropriate pr
 
 Anushka Singh
 
-AI & Data Science Student
+B.Tech – Artificial Intelligence and Data Science
 
 GitHub: "singhanushka90" (https://github.com/singhanushka90)
 
+LinkedIn: "Anushka Singh" (https://www.linkedin.com/in/anushka-singh-5b6874353/)
+
 ---
 
-⭐ If you find this project interesting, consider giving it a star!
+📄 License
+
+Add an appropriate open-source license before distributing this repository publicly.
+
+---
+
+Built as a practical exploration of Hybrid RAG, LLM Evaluation, and Cloud-Based Document Ingestion.
