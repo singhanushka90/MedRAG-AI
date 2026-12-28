@@ -238,8 +238,6 @@ Note: These results represent LLM-judge evaluation on a small synthetic dataset.
 
 ---
 
-📁 Project Structure
-
 medical-rag-evaluation/
 │
 ├── app.py
@@ -247,7 +245,6 @@ medical-rag-evaluation/
 ├── requirements.txt
 ├── README.md
 ├── .gitignore
-├── .env
 │
 ├── data/
 │   ├── raw/
@@ -257,8 +254,6 @@ medical-rag-evaluation/
 │
 ├── datasets/
 │   └── golden_dataset.json
-│
-├── chroma_db/
 │
 ├── src/
 │   ├── embeddings/
