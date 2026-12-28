@@ -3,20 +3,48 @@ from src.reranking.reranker import rerank_documents
 from src.generation.llm_generator import generate_answer
 
 
-query = "What is the haemoglobin level in the report?"
+def main():
 
-documents = retrieve_hybrid_documents(query, top_k=3)
+    print("\n===== Medical RAG Assistant =====")
 
-reranked_documents = rerank_documents(
-    query,
-    documents,
-    top_k=3
-)
+    query = input("\nEnter your medical document question: ")
 
-answer = generate_answer(
-    query,
-    reranked_documents
-)
+    if not query.strip():
+        print("Please enter a valid question.")
+        return
 
-print("\nFinal Answer:")
-print(answer)
+    # Step 1: Hybrid Retrieval
+    print("\nRetrieving relevant documents...")
+
+    documents = retrieve_hybrid_documents(
+        query,
+        top_k=3
+    )
+
+    if not documents:
+        print("No relevant documents found.")
+        return
+
+    # Step 2: Reranking
+    print("Reranking retrieved documents...")
+
+    reranked_documents = rerank_documents(
+        query,
+        documents,
+        top_k=3
+    )
+
+    # Step 3: Answer Generation
+    print("Generating answer...")
+
+    answer = generate_answer(
+        query,
+        reranked_documents
+    )
+
+    print("\n===== Final Answer =====")
+    print(answer)
+
+
+if __name__ == "__main__":
+    main()

@@ -109,7 +109,6 @@ if "last_retrieved_docs" not in st.session_state:
 # --------------------------------------------------
 # 6. HELPER FUNCTIONS
 # --------------------------------------------------
-
 def ingest_documents(documents):
 
     # Step 1: Check extracted documents
@@ -129,12 +128,11 @@ def ingest_documents(documents):
                 "Document ID missing. Cannot create stable chunk IDs."
             )
 
-    # Step 4: Store chunks using stable IDs
-    add_chunks_to_vector_store(chunks)
+    # Step 4: Store chunks and get actual added count
+    added_chunks = add_chunks_to_vector_store(chunks)
 
-    # Step 5: Return total chunks processed
-    return len(chunks)
-
+    # Step 5: Return actual added chunks
+    return added_chunks
 
 
 def read_generation_results():
@@ -324,21 +322,31 @@ elif page == "Upload Documents":
         type=["pdf"]
     )
 
+    # ----------------------------------------------
+    # LOCAL PDF UPLOAD
+    # ----------------------------------------------
+
     if uploaded_file is not None:
 
         st.info(f"Selected file: {uploaded_file.name}")
 
-        if st.button("Process and Add to Knowledge Base",
-                     type="primary"):
+        if st.button(
+            "Process and Add to Knowledge Base",
+            type="primary"
+        ):
 
             if uploaded_file.name in st.session_state.ingested_files:
 
-                st.warning("This file has already been processed in this session.")
+                st.warning(
+                    "This file has already been processed in this session."
+                )
 
             else:
 
                 try:
-                    with st.spinner("Processing PDF and creating embeddings..."):
+                    with st.spinner(
+                        "Processing PDF and creating embeddings..."
+                    ):
 
                         file_path = PDF_DIRECTORY / uploaded_file.name
 
@@ -353,17 +361,37 @@ elif page == "Upload Documents":
                             uploaded_file.name
                         )
 
-                    st.success("Document successfully added to ChromaDB!")
+                    if chunk_count > 0:
 
-                    st.metric("Chunks Created", chunk_count)
+                        st.success(
+                            "Document successfully added to ChromaDB!"
+                        )
+
+                        st.metric(
+                            "New Chunks Added",
+                            chunk_count
+                        )
+
+                    else:
+
+                        st.info(
+                            "This document already exists in ChromaDB. "
+                            "No duplicate chunks were added."
+                        )
 
                     st.write("Document:", uploaded_file.name)
 
                 except Exception as error:
 
-                    st.error(f"Document processing failed: {error}")
+                    st.error(
+                        f"Document processing failed: {error}"
+                    )
 
     st.divider()
+
+    # ----------------------------------------------
+    # AWS S3 DOCUMENT UPLOAD
+    # ----------------------------------------------
 
     st.subheader("☁️ Load a Document from AWS S3")
 
@@ -381,24 +409,46 @@ elif page == "Upload Documents":
 
         if not s3_key.strip():
 
-            st.warning("Please enter an S3 object key.")
+            st.warning(
+                "Please enter an S3 object key."
+            )
 
         else:
 
             try:
-                with st.spinner("Downloading and processing from S3..."):
+                with st.spinner(
+                    "Downloading and processing from S3..."
+                ):
 
-                    documents = load_pdf_from_s3(s3_key.strip())
+                    documents = load_pdf_from_s3(
+                        s3_key.strip()
+                    )
 
                     chunk_count = ingest_documents(documents)
 
-                st.success("S3 document successfully added to ChromaDB!")
+                if chunk_count > 0:
 
-                st.metric("Chunks Created", chunk_count)
+                    st.success(
+                        "S3 document successfully added to ChromaDB!"
+                    )
+
+                    st.metric(
+                        "New Chunks Added",
+                        chunk_count
+                    )
+
+                else:
+
+                    st.info(
+                        "This S3 document already exists in ChromaDB. "
+                        "No duplicate chunks were added."
+                    )
 
             except Exception as error:
 
-                st.error(f"S3 processing failed: {error}")
+                st.error(
+                    f"S3 processing failed: {error}"
+                )
 
 
 # --------------------------------------------------
