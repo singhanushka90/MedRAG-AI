@@ -18,6 +18,8 @@ test_filtet.py
 test_hybrid_retrieval.py
 test_llm_generator.py
 test_reranker.py
+generation_evaluation_results.json
+retrieval_evaluation_results.json
 
 
 

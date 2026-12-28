@@ -1,5 +1,8 @@
-from dotenv import load_dotenv
+import asyncio
+import time
 
+from dotenv import load_dotenv
+from groq import BadRequestError, RateLimitError
 from langchain_groq import ChatGroq
 from deepeval.models import DeepEvalBaseLLM
 
@@ -16,18 +19,19 @@ class GroqJudge(DeepEvalBaseLLM):
             temperature=0
         )
 
-    def load_model(self):
+        self.max_retries = 2
 
+    def load_model(self):
         return self.model
 
     def get_model_name(self):
-
         return "Groq GPT OSS 20B"
 
     def generate(self, prompt: str, schema=None):
 
         model = self.load_model()
 
+        # Structured output
         if schema:
 
             structured_model = model.with_structured_output(
@@ -36,8 +40,39 @@ class GroqJudge(DeepEvalBaseLLM):
                 strict=True
             )
 
-            return structured_model.invoke(prompt)
+            for attempt in range(self.max_retries):
 
+                try:
+                    return structured_model.invoke(prompt)
+
+                except BadRequestError as e:
+
+                    if "json_validate_failed" not in str(e):
+                        raise
+
+                    if attempt == self.max_retries - 1:
+                        raise
+
+                    print(
+                        "\nGroq returned invalid structured JSON. "
+                        "Retrying once..."
+                    )
+
+                    time.sleep(3)
+
+                except RateLimitError:
+
+                    if attempt == self.max_retries - 1:
+                        raise
+
+                    print(
+                        "\nGroq rate limit reached. "
+                        "Waiting before retry..."
+                    )
+
+                    time.sleep(10)
+
+        # Normal text output
         response = model.invoke(prompt)
 
         return response.content
@@ -46,6 +81,7 @@ class GroqJudge(DeepEvalBaseLLM):
 
         model = self.load_model()
 
+        # Structured output
         if schema:
 
             structured_model = model.with_structured_output(
@@ -54,8 +90,39 @@ class GroqJudge(DeepEvalBaseLLM):
                 strict=True
             )
 
-            return await structured_model.ainvoke(prompt)
+            for attempt in range(self.max_retries):
 
+                try:
+                    return await structured_model.ainvoke(prompt)
+
+                except BadRequestError as e:
+
+                    if "json_validate_failed" not in str(e):
+                        raise
+
+                    if attempt == self.max_retries - 1:
+                        raise
+
+                    print(
+                        "\nGroq returned invalid structured JSON. "
+                        "Retrying once..."
+                    )
+
+                    await asyncio.sleep(3)
+
+                except RateLimitError:
+
+                    if attempt == self.max_retries - 1:
+                        raise
+
+                    print(
+                        "\nGroq rate limit reached. "
+                        "Waiting before retry..."
+                    )
+
+                    await asyncio.sleep(10)
+
+        # Normal text output
         response = await model.ainvoke(prompt)
 
         return response.content

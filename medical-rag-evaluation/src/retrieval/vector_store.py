@@ -60,7 +60,7 @@ def get_all_stored_documents():
 
 
 def add_chunks_to_vector_store(chunks):
-    """Add new chunks to existing ChromaDB using stable IDs."""
+    """Add only new documents to ChromaDB using stable chunk IDs."""
 
     if not chunks:
         print("No chunks received.")
@@ -68,8 +68,8 @@ def add_chunks_to_vector_store(chunks):
 
     vector_store = load_vector_store()
 
-    chunk_counters = {}
-    chunk_ids = []
+    # Group chunks by document ID
+    documents_by_id = {}
 
     for chunk in chunks:
         document_id = chunk.metadata.get("document_id")
@@ -79,23 +79,47 @@ def add_chunks_to_vector_store(chunks):
                 "Every chunk must have a document_id."
             )
 
-        chunk_counters[document_id] = (
-            chunk_counters.get(document_id, 0) + 1
+        documents_by_id.setdefault(document_id, []).append(chunk)
+
+    chunks_to_add = []
+    chunk_ids = []
+
+    # Check whether each document already exists
+    for document_id, document_chunks in documents_by_id.items():
+
+        existing = vector_store.get(
+            where={"document_id": document_id},
+            include=["metadatas"]
         )
 
-        chunk_id = (
-            f"{document_id}_chunk_"
-            f"{chunk_counters[document_id]:04d}"
+        if existing["ids"]:
+            print(
+                f"Skipping {document_id}: "
+                "Document already exists in ChromaDB."
+            )
+            continue
+
+        # Generate stable chunk IDs
+        for index, chunk in enumerate(document_chunks, start=1):
+
+            chunk_id = f"{document_id}_chunk_{index:04d}"
+
+            chunk.metadata["chunk_id"] = chunk_id
+
+            chunks_to_add.append(chunk)
+            chunk_ids.append(chunk_id)
+
+    # Add only new documents
+    if chunks_to_add:
+        vector_store.add_documents(
+            documents=chunks_to_add,
+            ids=chunk_ids
         )
 
-        chunk.metadata["chunk_id"] = chunk_id
-        chunk_ids.append(chunk_id)
+        print(
+            f"Successfully added {len(chunks_to_add)} new chunks."
+        )
+    else:
+        print("No new documents to add.")
 
-    vector_store.add_documents(
-        documents=chunks,
-        ids=chunk_ids
-    )
-
-    print(f"Successfully added {len(chunks)} chunks to ChromaDB.")
-
-    return vector_store
+    return len(chunks_to_add)
