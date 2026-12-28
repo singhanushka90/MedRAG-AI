@@ -241,50 +241,88 @@ Note: These results represent LLM-judge evaluation on a small synthetic dataset.
 medical-rag-evaluation/
 │
 ├── app.py
+
 ├── main.py
+
 ├── requirements.txt
+
 ├── README.md
+
 ├── .gitignore
+
 │
 ├── data/
+
 │   ├── raw/
+
 │   │   └── medical_pdfs/
+
 │   ├── processed/
+
 │   └── temp/
+
 │
 ├── datasets/
+
 │   └── golden_dataset.json
+
 │
 ├── src/
+
 │   ├── embeddings/
+
 │   │   └── embedding_model.py
+
 │   │
 │   ├── ingestion/
+
 │   │   ├── pdf_loader.py
+
 │   │   ├── text_splitter.py
+
 │   │   └── s3_client.py
+
 │   │
+
 │   ├── retrieval/
+
 │   │   ├── dense_retriever.py
+
 │   │   ├── sparse_retriever.py
+
 │   │   ├── hybrid_retriever.py
+
 │   │   └── vector_store.py
+
 │   │
 │   ├── reranking/
+
 │   │   └── reranker.py
+
 │   │
+
 │   ├── generation/
+
 │   │   └── llm_generator.py
+
 │   │
 │   └── evaluation/
+
 │       ├── dataset.py
+
 │       ├── groq_judge.py
+
 │       ├── evaluate_retrieval.py
+
 │       ├── evaluate_generation.py
+
 │       └── run_suite.py
+
 │
 ├── retrieval_evaluation_results.json
+
 └── generation_evaluation_results.json
+
 
 The structure above describes the main project modules. Generated data, model caches, local databases, and environment files may be excluded from Git.
 
