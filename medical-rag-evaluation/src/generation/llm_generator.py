@@ -8,20 +8,13 @@ MODEL_NAME = "openai/gpt-oss-20b"
 # Global LLM
 _llm = None
 
-
 def load_llm():
     global _llm
-
     if _llm is None:
         print("Initializing LLM...")
 
-        _llm = ChatGroq(
-            model=MODEL_NAME,
-            temperature=0
-        )
-
+        _llm = ChatGroq(model=MODEL_NAME,temperature=0)
         print("LLM Initialized Successfully.")
-
     return _llm
 
 
@@ -29,10 +22,7 @@ def generate_answer(query, documents):
 
     llm = load_llm()
 
-    context = "\n\n".join(
-        document["content"]
-        for document in documents
-    )
+    context = "\n\n".join(document["content"]for document in documents)
 
     prompt = f"""
     You are a medical document question-answering assistant.
