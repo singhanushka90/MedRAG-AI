@@ -3,7 +3,6 @@ from src.retrieval.sparse_retriever import get_sparse_retriever
 
 RRF_K = 60
 
-
 def reciprocal_rank_fusion(dense_results,sparse_results,k=RRF_K):
     scores = {}  # RRF SCORE
     documents = {}  # ACTUAL CONTENT AND METADATA
